@@ -1,248 +1,596 @@
 <!DOCTYPE html>
 <html lang="pt-BR" class="dark">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>MPOX.BR — Monitor Epidemiológico Aberto</title>
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
-<script src="https://cdn.tailwindcss.com/3.4.17"></script>
-<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-<link rel="stylesheet" href="/styles.css" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MPOX.BR — Monitor Epidemiológico Aberto</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="/styles.css" />
 </head>
 <body class="antialiased selection:bg-cyan-500/30 selection:text-cyan-100">
-<div id="toast-container" class="fixed bottom-4 left-4 right-4 sm:left-auto sm:max-w-sm z-50 flex flex-col gap-2"></div>
-<header class="sticky top-0 z-40 border-b border-cyan-500/20 bg-[#06090f]/90 backdrop-blur-md">
-<div class="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
-<div class="flex items-center justify-between gap-3 min-w-0">
-<div class="flex items-center gap-3 min-w-0">
-<div class="w-10 h-10 shrink-0 rounded-xl bg-gradient-to-br from-red-900 via-red-700 to-cyan-500 p-[1px] shadow-lg shadow-red-950/50">
-<div class="w-full h-full rounded-[11px] bg-[#070b14] flex items-center justify-center"><i data-lucide="activity" class="w-5 h-5 text-cyan-400"></i></div>
-</div>
-<div class="min-w-0">
-<div class="flex items-center gap-2 flex-wrap">
-<h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white">MPOX<span class="text-cyan-400">.BR</span><span class="text-xs font-mono-cyber font-normal text-slate-400 ml-1">BIO-HUD v1.0</span></h1>
-<span class="hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-mono-cyber bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 whitespace-nowrap"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>DADOS OFICIAIS 22/12/2026</span>
-</div>
-<p class="text-xs text-slate-400 truncate">Monitor Aberto • MS / OpenDataSUS + IBGE 2026 + CeVeSP</p>
-</div>
-</div>
-<button id="mobile-menu-btn" type="button" class="lg:hidden w-10 h-10 inline-flex items-center justify-center shrink-0 rounded-lg border border-cyan-500/30 text-cyan-300 hover:bg-cyan-500/10 transition" aria-label="Alternar menu"><i data-lucide="menu" class="w-5 h-5"></i></button>
-</div>
-<nav id="main-nav" class="hidden grid grid-cols-2 gap-2 pt-1 lg:pt-0 lg:flex lg:flex-nowrap lg:items-center lg:gap-1.5 w-full lg:w-auto shrink-0" role="tablist">
-<button type="button" role="tab" data-tab="overview" aria-selected="true" class="tab-btn ui-btn ui-btn-neutral w-full lg:w-auto"><i data-lucide="user-check" class="w-4 h-4"></i>Corpo Anatômico</button>
-<button type="button" role="tab" data-tab="map" aria-selected="false" class="tab-btn ui-btn ui-btn-neutral w-full lg:w-auto"><i data-lucide="map" class="w-4 h-4"></i>Mapa do Brasil</button>
-<button type="button" role="tab" data-tab="insights" aria-selected="false" class="tab-btn ui-btn ui-btn-neutral w-full lg:w-auto"><i data-lucide="bar-chart-3" class="w-4 h-4"></i>Insights 2026</button>
-<button type="button" role="tab" data-tab="deploy" aria-selected="false" class="tab-btn ui-btn ui-btn-neutral w-full lg:w-auto"><i data-lucide="database" class="w-4 h-4"></i>APIs &amp; Deploy</button>
-</nav>
-</div>
-</header>
-<div class="bg-cyan-950/35 border-b border-cyan-500/20">
-<div class="max-w-7xl mx-auto px-4 sm:px-6 py-1.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[11px] sm:text-xs text-cyan-100/90">
-<div class="flex items-start sm:items-center gap-2 min-w-0 flex-1"><i data-lucide="shield-check" class="w-4 h-4 text-cyan-400 shrink-0 mt-0.5 sm:mt-0"></i><span><strong>Sobre os dados:</strong> Totais por região conforme publicações oficiais do MS e IBGE; contagens muito pequenas (&lt; 5 casos) são ocultadas para privacidade.</span></div>
-<div class="font-mono-cyber text-[11px] text-slate-300 shrink-0 whitespace-nowrap" id="sync-status-label">Atualização oficial: MS 22/12/2026 • IBGE 01/07/2026</div>
-</div>
-</div>
-<main class="max-w-7xl mx-auto px-4 sm:px-6 py-4 space-y-4">
-<section aria-label="Indicadores Principais 2026" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-<div class="cyber-card rounded-2xl p-3 relative overflow-hidden">
-<div class="flex items-center justify-between"><span class="text-[11px] font-mono-cyber uppercase tracking-wider text-slate-400">Confirmados 2026 (BR)</span><i data-lucide="radar" class="w-4 h-4 text-red-400"></i></div>
-<div class="mt-1 flex items-baseline gap-2"><span id="kpi-cases" class="text-2xl font-extrabold font-mono-cyber text-white">3.379</span><span class="text-[11px] font-mono-cyber px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">-68% vs 2022</span></div>
-<p class="mt-1 text-[11px] text-slate-400">24 de 27 UFs com registros • Dados preliminares MS (22/12/2026)</p>
-</div>
-<div class="cyber-card rounded-2xl p-3 relative overflow-hidden">
-<div class="flex items-center justify-between"><span class="text-[11px] font-mono-cyber uppercase tracking-wider text-slate-400">Incidência Nacional</span><i data-lucide="globe-2" class="w-4 h-4 text-cyan-400"></i></div>
-<div class="mt-1 flex items-baseline gap-2"><span id="kpi-incidence" class="text-2xl font-extrabold font-mono-cyber text-white">1,58</span><span class="text-[11px] font-mono-cyber text-cyan-300">/ 100 mil hab.</span></div>
-<p class="mt-1 text-[11px] text-slate-400">Denominador IBGE 2026: <span id="kpi-pop">214.211.951</span> hab.</p>
-</div>
-<div class="cyber-card rounded-2xl p-3 relative overflow-hidden">
-<div class="flex items-center justify-between"><span class="text-[11px] font-mono-cyber uppercase tracking-wider text-slate-400">Gravidade &amp; Óbitos</span><i data-lucide="heart-pulse" class="w-4 h-4 text-red-500"></i></div>
-<div class="mt-1 flex items-baseline gap-2"><span class="text-2xl font-extrabold font-mono-cyber text-white">5</span><span class="text-[11px] font-mono-cyber text-red-300">óbitos (3 RJ, 2 SP)</span></div>
-<p class="mt-1 text-[11px] text-slate-400">351 hospitalizações (10,4%) • 1,6% em UTI • 65 internados ativos</p>
-</div>
-<div class="cyber-card rounded-2xl p-3 relative overflow-hidden">
-<div class="flex items-center justify-between"><span class="text-[11px] font-mono-cyber uppercase tracking-wider text-slate-400">Testagem PCR (SUS)</span><i data-lucide="flask-conical" class="w-4 h-4 text-amber-400"></i></div>
-<div class="mt-1 flex items-baseline gap-2"><span class="text-2xl font-extrabold font-mono-cyber text-white">44.352</span><span class="text-[11px] font-mono-cyber text-amber-300">462 kits</span></div>
-<p class="mt-1 text-[11px] text-slate-400">~60% descartam suspeita • Notificação &lt; 24h e-SUS Sinan</p>
-</div>
-</section>
-<section id="tab-overview" class="tab-panel space-y-5">
-<div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-<div class="lg:col-span-7 cyber-card rounded-2xl p-4">
-<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 pb-3 border-b border-slate-800">
-<div class="min-w-0">
-<h2 class="text-base font-bold text-white flex items-center gap-2 whitespace-nowrap"><i data-lucide="scan-face" class="w-5 h-5 text-red-400 shrink-0"></i>Mapa Anatômico de Lesões</h2>
-<p class="text-[11px] text-slate-400 mt-0.5">Vermelho mais escuro = maior <strong>prevalência documentada</strong> em casos confirmados (CeVeSP/SP).</p>
-</div>
-<div class="grid grid-cols-1 sm:flex sm:items-center gap-2 w-full sm:w-auto shrink-0">
-<div class="ui-segmented w-full sm:w-auto" role="group" aria-label="Vista anatômica">
-<button type="button" id="btn-view-front" aria-pressed="true" class="ui-segmented-btn flex-1 sm:flex-none">Frontal</button>
-<button type="button" id="btn-view-back" aria-pressed="false" class="ui-segmented-btn flex-1 sm:flex-none">Posterior</button>
-</div>
-<select id="cohort-select" aria-label="Selecionar período anatômico" class="ui-select w-full sm:w-auto">
-<option value="all">2022–2025 (n=3.988)</option>
-<option value="2024">Coorte 2024 (n=746)</option>
-<option value="2025" selected>Coorte 2025 (n=207)</option>
-</select>
-</div>
-</div>
-<div class="mt-3 grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
-<div class="md:col-span-7 relative flex flex-col items-center justify-center rounded-2xl bg-[#05080f] border border-cyan-500/20 p-3 overflow-hidden">
-<div class="absolute top-2 left-3 text-[11px] font-mono-cyber text-cyan-400/80">BIO-SCAN // <span id="hud-view-tag">FRONTAL</span></div>
-<div class="absolute top-2 right-3 text-[11px] font-mono-cyber text-red-400/90" id="hud-cohort-tag">COORTE 2025</div>
-<div class="pointer-events-none absolute inset-x-4 top-8 h-[2px] bg-gradient-to-r from-transparent via-cyan-400/50 to-transparent scan-bar"></div>
-<svg id="human-body-svg" viewBox="0 0 320 460" class="w-full max-w-[260px] h-auto select-none" role="img" aria-label="Mapa anatômico interativo de lesões de Mpox">
-<defs><filter id="cyberGlow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.5" result="blur" /><feComposite in="SourceGraphic" in2="blur" operator="over" /></filter></defs>
-<circle cx="160" cy="220" r="145" fill="none" stroke="rgba(34,211,238,0.08)" stroke-dasharray="4 6" />
-<line x1="160" y1="12" x2="160" y2="448" stroke="rgba(34,211,238,0.08)" stroke-dasharray="2 6" />
-<line x1="28" y1="220" x2="292" y2="220" stroke="rgba(34,211,238,0.08)" stroke-dasharray="2 6" />
-<g fill="none" stroke="rgba(148,163,184,0.35)" stroke-width="1.2"><path d="M148 84 L148 104 L172 104 L172 84" fill="#111827" /></g>
-<path id="zone-face" data-region="face" class="body-zone" d="M160 22 C137 22 126 38 128 58 C130 76 143 88 160 88 C177 88 190 76 192 58 C194 38 183 22 160 22 Z" stroke="#334155" stroke-width="1.2" />
-<ellipse id="zone-oral" data-region="oral" class="body-zone front-only" cx="160" cy="70" rx="11" ry="5.5" stroke="#f8fafc" stroke-width="1" />
-<path id="zone-tronco" data-region="tronco" class="body-zone" d="M120 104 C135 98 185 98 200 104 L212 118 L201 215 L196 226 L124 226 L119 215 L108 118 Z" stroke="#334155" stroke-width="1.2" />
-<g id="zone-membros_sup" data-region="membros_sup" class="body-zone"><path d="M108 118 L86 132 L66 198 L58 242 L74 247 L88 202 L106 154 L114 140 Z" stroke="#334155" stroke-width="1.2" /><path d="M212 118 L234 132 L254 198 L262 242 L246 247 L232 202 L214 154 L206 140 Z" stroke="#334155" stroke-width="1.2" /></g>
-<g id="zone-palmas" data-region="palmas" class="body-zone"><path d="M58 242 C51 250 51 268 60 274 C69 278 76 266 74 247 Z" stroke="#334155" stroke-width="1.2" /><path d="M262 242 C269 250 269 268 260 274 C251 278 244 266 246 247 Z" stroke="#334155" stroke-width="1.2" /></g>
-<path id="zone-genital" data-region="genital" class="body-zone front-only" d="M124 226 L196 226 L192 254 L160 274 L128 254 Z" stroke="#334155" stroke-width="1.2" />
-<path id="zone-anal" data-region="anal" class="body-zone back-only hidden" d="M124 226 L196 226 L194 264 C180 274 166 270 160 262 C154 270 140 274 126 264 Z" stroke="#334155" stroke-width="1.2" />
-<g id="zone-membros_inf" data-region="membros_inf" class="body-zone"><path d="M126 256 L157 272 L151 356 L146 420 L124 420 L120 350 L118 286 Z" stroke="#334155" stroke-width="1.2" /><path d="M194 256 L163 272 L169 356 L174 420 L196 420 L200 350 L202 286 Z" stroke="#334155" stroke-width="1.2" /></g>
-<g id="zone-pes" data-region="pes" class="body-zone"><path d="M124 420 L146 420 L149 438 C149 445 120 446 116 438 Z" stroke="#334155" stroke-width="1.2" /><path d="M174 420 L196 420 L204 438 C200 446 171 445 171 438 Z" stroke="#334155" stroke-width="1.2" /></g>
-<g fill="#22d3ee" opacity="0.65" pointer-events="none"><circle cx="145" cy="94" r="2.2" /><circle cx="175" cy="94" r="2.2" /><circle cx="122" cy="134" r="2.2" /><circle cx="198" cy="134" r="2.2" /></g>
-</svg>
-<div class="w-full mt-2 pt-2.5 border-t border-slate-800/80">
-<div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-[11px] font-mono-cyber text-slate-300 mb-1"><span>Menor (&lt;10%)</span><span class="text-red-300 font-semibold">Mais escuro = maior prevalência</span><span>&gt;55%</span></div>
-<div class="h-2.5 w-full rounded-full" style="background: linear-gradient(90deg, #fecaca 0%, #f87171 25%, #dc2626 52%, #991b1b 78%, #450a0a 100%);"></div>
-</div>
-</div>
-<div class="md:col-span-5 flex flex-col gap-3">
-<div id="region-detail-card" class="rounded-xl bg-slate-900/90 border border-red-500/35 p-3.5">
-<div class="flex items-center justify-between gap-2"><span class="text-[11px] font-mono-cyber uppercase tracking-wider text-cyan-400">Região Selecionada</span><span id="detail-badge" class="text-[11px] font-mono-cyber px-2 py-0.5 rounded-full bg-red-950 text-red-200 border border-red-500/40">ALTA</span></div>
-<h3 id="detail-name" class="text-lg font-bold text-white mt-1">Região Genital</h3>
-<div class="mt-2 flex items-baseline gap-2"><span id="detail-pct" class="text-3xl font-extrabold font-mono-cyber text-red-400">58,5%</span><span id="detail-count" class="text-xs font-mono-cyber text-slate-400">(121 casos)</span></div>
-<p id="detail-desc" class="mt-2 text-xs text-slate-300 leading-relaxed">Principal sítio anatômico documentado em casos confirmados no Brasil, associado ao contato físico direto pele a pele.</p>
-<div class="mt-3 pt-2.5 border-t border-slate-800 text-[11px] text-slate-400 font-mono-cyber">Fonte: CeVeSP / SMS-SP (30/10/2025)</div>
-</div>
-<div class="rounded-xl bg-slate-900/60 border border-slate-800 p-3">
-<div class="text-[11px] font-mono-cyber uppercase tracking-wider text-slate-400 mb-2">Clique em qualquer região</div>
-<div id="region-bars-list" class="space-y-1.5 max-h-[250px] overflow-y-auto pr-1"></div>
-</div>
-</div>
-</div>
-<div class="mt-3 px-3 py-2 rounded-xl bg-red-950/30 border border-red-500/25 text-[11px] text-red-100/90 flex items-start gap-2"><i data-lucide="info" class="w-4 h-4 text-red-400 shrink-0 mt-0.5"></i><span><strong>Nota clínica:</strong> O e-SUS Sinan/DATASUS não registra um "índice de purulência" isolado. A escala carmesim acima representa a <strong>prevalência real de lesões cutâneas/mucosas</strong> (máculas → pápulas → vesículas → pústulas → crostas) por sítio anatômico, segundo o Boletim Oficial CeVeSP (30/10/2025).</span></div>
-</div>
-<div class="lg:col-span-5 space-y-6">
-<div class="cyber-card rounded-2xl p-5">
-<div class="flex items-center justify-between mb-3">
-<div><h2 class="text-base font-bold text-white">Sinais e Sintomas Sistêmicos</h2><p class="text-xs text-slate-400">Frequência em casos confirmados • Coorte selecionada</p></div>
-<i data-lucide="thermometer" class="w-5 h-5 text-cyan-400"></i>
-</div>
-<div class="relative h-64"><canvas id="symptoms-chart"></canvas></div>
-<p class="mt-2 text-[11px] text-slate-400">Um paciente pode apresentar múltiplos sintomas simultâneos (somas superam 100%). Fonte: CeVeSP/SP.</p>
-</div>
-<div class="cyber-card rounded-2xl p-5">
-<h2 class="text-base font-bold text-white mb-3 flex items-center gap-2"><i data-lucide="users" class="w-4 h-4 text-cyan-400"></i>Perfil Epidemiológico Brasil 2026 (MS)</h2>
-<div class="grid grid-cols-2 gap-3">
-<div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800"><div class="text-[11px] text-slate-400">Sexo Masculino</div><div class="text-xl font-extrabold font-mono-cyber text-cyan-300 mt-0.5">94,3%</div></div>
-<div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800"><div class="text-[11px] text-slate-400">Faixa 30–39 anos</div><div class="text-xl font-extrabold font-mono-cyber text-cyan-300 mt-0.5">44,8%</div></div>
-<div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800"><div class="text-[11px] text-slate-400">Pessoas vivendo com HIV</div><div class="text-xl font-extrabold font-mono-cyber text-amber-300 mt-0.5">33,0%</div></div>
-<div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800"><div class="text-[11px] text-slate-400">Hospitalização / UTI</div><div class="text-xl font-extrabold font-mono-cyber text-red-400 mt-0.5">10,4% <span class="text-xs text-slate-400">/ 1,6%</span></div></div>
-</div>
-<p class="mt-3 text-[11px] text-slate-400">Vacinação SUS (NT nº 493/2026): indicada prioritariamente para pessoas vivendo com HIV/aids (CD4 &lt; 100/mm³), usuários de PrEP, profissionais de laboratório e contatos de risco.</p>
-</div>
-</div>
-</div>
-</section>
-<section id="tab-map" class="tab-panel hidden space-y-6">
-<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-<div class="lg:col-span-7 cyber-card rounded-2xl p-5">
-<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-slate-800">
-<div><h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2"><i data-lucide="map-pin" class="w-5 h-5 text-cyan-400"></i>Mapa Epidemiológico do Brasil (27 UFs)</h2><p class="text-xs text-slate-400 mt-0.5">Malha GeoJSON oficial + População IBGE 2026 + Casos confirmados MS (22/12/2026)</p></div>
-<div class="grid grid-cols-1 sm:flex sm:items-center gap-2 w-full sm:w-auto shrink-0">
-<select id="map-metric-select" aria-label="Selecionar métrica do mapa" class="ui-select w-full sm:w-auto"><option value="incidence">Incidência / 100k hab.</option><option value="cases">Casos Confirmados 2026</option><option value="population">População IBGE 2026</option></select>
-<button type="button" id="btn-sync-ibge" class="ui-btn ui-btn-cyan w-full sm:w-auto"><i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>Sincronizar IBGE API</button>
-</div>
-</div>
-<div class="relative mt-4 rounded-2xl bg-[#05080f] border border-cyan-500/20 p-3 min-h-[280px] sm:min-h-[380px] lg:min-h-[430px] flex flex-col items-center justify-center">
-<div id="map-loading" class="text-xs font-mono-cyber text-cyan-300 flex items-center gap-2"><i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i>Carregando malha oficial GeoJSON do Brasil...</div>
-<div id="brazil-map-container" class="w-full flex justify-center"></div>
-<div id="map-tooltip" class="pointer-events-none hidden fixed z-50 px-3 py-2 rounded-xl bg-slate-950/95 border border-cyan-400/50 text-xs shadow-2xl max-w-xs"></div>
-<div class="w-full mt-2 pt-2 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono-cyber text-slate-400">
-<div class="flex items-center gap-2"><span class="inline-block w-3 h-3 rounded bg-slate-800 border border-slate-500"></span><span>N/D no balanço textual (22 UFs)</span></div>
-<div class="flex items-center gap-1.5"><span>Baixa</span><span id="map-legend-bar" class="inline-block w-24 h-2.5 rounded-full" style="background: linear-gradient(90deg, #fca5a5, #dc2626, #7f1d1d, #450a0a);"></span><span>Alta</span></div>
-</div>
-</div>
-</div>
-<div class="lg:col-span-5 space-y-5">
-<div id="uf-detail-card" class="cyber-card rounded-2xl p-5">
-<div class="flex items-center justify-between"><span class="text-[11px] font-mono-cyber uppercase text-cyan-400">Unidade Federativa Selecionada</span><span id="uf-code-badge" class="font-mono-cyber text-xs px-2 py-0.5 rounded bg-slate-800 text-cyan-300 border border-cyan-500/30">RJ</span></div>
-<h3 id="uf-name" class="text-xl font-bold text-white mt-1">Rio de Janeiro</h3>
-<div class="grid grid-cols-2 gap-3 mt-3">
-<div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800"><div class="text-[11px] text-slate-400">Confirmados 2026</div><div id="uf-cases" class="text-2xl font-extrabold font-mono-cyber text-red-400 mt-0.5">894</div></div>
-<div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800"><div class="text-[11px] text-slate-400">Incidência / 100k</div><div id="uf-incidence" class="text-2xl font-extrabold font-mono-cyber text-cyan-300 mt-0.5">5,19</div></div>
-<div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800"><div class="text-[11px] text-slate-400">População IBGE 2026</div><div id="uf-pop" class="text-base font-bold font-mono-cyber text-white mt-0.5">17.225.410</div></div>
-<div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800"><div class="text-[11px] text-slate-400">Óbitos 2026</div><div id="uf-deaths" class="text-base font-bold font-mono-cyber text-red-300 mt-0.5">3</div></div>
-</div>
-<p id="uf-note" class="mt-3 text-xs text-slate-300">Capital Rio de Janeiro concentra 620 casos confirmados. Recebeu 108 kits de testagem PCR em 2026 (maior volume nacional).</p>
-</div>
-<div class="cyber-card rounded-2xl p-5">
-<h3 class="text-sm font-bold text-white flex items-center gap-2"><i data-lucide="upload-cloud" class="w-4 h-4 text-emerald-400"></i>Carregar Agregação Completa (OpenDataSUS / CSV / JSON)</h3>
-<p class="text-xs text-slate-400 mt-1">O balanço textual do MS de 22/12/2026 detalha individualmente 5 UFs (SP, RJ, CE, DF, PB) e soma 707 casos nas outras 19 UFs com registros. Para preencher todas as 27 UFs sem inventar dados, importe um CSV (<span class="font-mono-cyber text-cyan-300">uf,casos,obitos</span>) exportado do ETL OpenDataSUS. Contagens <span class="font-mono-cyber">1–4</span> são suprimidas automaticamente.</p>
-<div class="mt-3 grid grid-cols-1 sm:flex sm:flex-wrap sm:items-center gap-2">
-<label class="cursor-pointer ui-btn ui-btn-emerald w-full sm:w-auto"><i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>Importar CSV/JSON<input id="file-upload-uf" type="file" accept=".csv,.json" class="hidden" /></label>
-<button type="button" id="btn-reset-uf" class="ui-btn ui-btn-neutral w-full sm:w-auto"><i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>Restaurar Base MS 22/12</button>
-</div>
-</div>
-<div class="cyber-card rounded-2xl p-4">
-<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3"><h3 class="text-sm font-bold text-white">Tabela das 27 UFs</h3><input id="uf-search-input" type="text" placeholder="Filtrar UF..." class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 h-9 sm:h-8 text-xs text-slate-200 focus:outline-none focus:border-cyan-400 w-full sm:w-44" /></div>
-<div class="max-h-64 overflow-x-auto overflow-y-auto">
-<table class="w-full min-w-[420px] text-left text-xs">
-<thead class="sticky top-0 bg-[#0d1421] text-slate-400 font-mono-cyber border-b border-slate-800"><tr><th class="py-1.5 pr-2">UF</th><th class="py-1.5 px-2 text-right">Casos</th><th class="py-1.5 px-2 text-right">Incid./100k</th><th class="py-1.5 pl-2 text-right">Pop. 2026</th></tr></thead>
-<tbody id="uf-table-body" class="divide-y divide-slate-800/70 font-mono-cyber"></tbody>
-</table>
-</div>
-</div>
-</div>
-</div>
-</section>
-<section id="tab-insights" class="tab-panel hidden space-y-6">
-<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-<div class="cyber-card rounded-2xl p-5"><h2 class="text-base font-bold text-white">Comparativo Histórico Nacional (Confirmados)</h2><p class="text-xs text-slate-400 mb-3">2022 (pico global), 2025 e 2026 (preliminar até 22/12/2026) — Ministério da Saúde</p><div class="relative h-72"><canvas id="history-chart"></canvas></div></div>
-<div class="cyber-card rounded-2xl p-5"><h2 class="text-base font-bold text-white">Desaceleração nos 5 Estados Principais (Nov → Dez 2026)</h2><p class="text-xs text-slate-400 mb-3">Soma de CE, DF, MG, RJ e SP: queda de 441 para 226 casos (-48,8%)</p><div class="relative h-72"><canvas id="deceleration-chart"></canvas></div></div>
-<div class="cyber-card rounded-2xl p-5"><h2 class="text-base font-bold text-white">Distribuição de Kits PCR por UF (Top 5 em 2026)</h2><p class="text-xs text-slate-400 mb-3">Total nacional: 462 kits (44.352 exames) — cada kit realiza 96 testes moleculares</p><div class="relative h-72"><canvas id="kits-chart"></canvas></div></div>
-<div class="cyber-card rounded-2xl p-5 space-y-3">
-<h2 class="text-base font-bold text-white flex items-center gap-2"><i data-lucide="alert-triangle" class="w-4 h-4 text-amber-400"></i>Leitura Crítica &amp; Limitações Metodológicas</h2>
-<ul class="space-y-2.5 text-xs text-slate-300 leading-relaxed">
-<li class="p-3 rounded-xl bg-slate-900/70 border border-slate-800"><strong class="text-cyan-300">1. Atraso de notificação (últimas 4 semanas):</strong> A queda de 441 para 226 casos entre final de novembro e meados de dezembro de 2026 precisa ser interpretada com cautela, pois casos recentes ainda podem estar em investigação laboratorial.</li>
-<li class="p-3 rounded-xl bg-slate-900/70 border border-slate-800"><strong class="text-cyan-300">2. Incidência vs. Volume Absoluto:</strong> São Paulo lidera em volume absoluto (1.024 casos), mas Distrito Federal (5,68/100k; 4,78/100k considerando apenas residentes), Ceará (5,22/100k) e Rio de Janeiro (5,19/100k) apresentam mais que o dobro da incidência proporcional de SP (2,22/100k).</li>
-<li class="p-3 rounded-xl bg-slate-900/70 border border-slate-800"><strong class="text-cyan-300">3. Associação não é causalidade:</strong> A concentração de casos em capitais (SP 628, RJ 620, Fortaleza 375, Brasília 149) reflete tanto maior adensamento quanto maior capacidade diagnóstica instalada.</li>
-</ul>
-</div>
-</div>
-</section>
-<section id="tab-deploy" class="tab-panel hidden space-y-6">
-<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-<div class="lg:col-span-5 cyber-card rounded-2xl p-5 space-y-4">
-<div><h2 class="text-base font-bold text-white flex items-center gap-2"><i data-lucide="plug-zap" class="w-5 h-5 text-emerald-400"></i>Conector Live Supabase (Opcional)</h2><p class="text-xs text-slate-400 mt-1">Conecte seu projeto Supabase público (apenas <span class="font-mono-cyber text-cyan-300">anon key</span> com RLS somente-leitura na tabela <span class="font-mono-cyber">agg_uf_anual</span>) para atualizar o mapa diretamente do seu banco.</p></div>
-<form id="supabase-form" class="space-y-3">
-<div><label for="sb-url" class="block text-xs text-slate-300 mb-1">Supabase Project URL</label><input id="sb-url" type="url" value="https://susnxxrlghoirjfctdyj.supabase.co" placeholder="https://seu-projeto.supabase.co" class="w-full h-10 sm:h-9 bg-slate-900 border border-slate-700 rounded-lg px-3 text-xs font-mono-cyber text-slate-100 focus:outline-none focus:border-cyan-400" required /></div>
-<div><label for="sb-key" class="block text-xs text-slate-300 mb-1">Supabase Publishable / Anon Key (Somente Leitura)</label><input id="sb-key" type="password" value="sb_publishable_deVSi30dDrDnd5F1XOm5NA_Se6n0EEy" placeholder="sb_publishable_... ou eyJ..." class="w-full h-10 sm:h-9 bg-slate-900 border border-slate-700 rounded-lg px-3 text-xs font-mono-cyber text-slate-100 focus:outline-none focus:border-cyan-400" required /></div>
-<div><label for="sb-year" class="block text-xs text-slate-300 mb-1">Ano de Referência</label><select id="sb-year" class="ui-select w-full"><option value="2026" selected>2026</option><option value="2027">2027 (automático na virada)</option></select></div>
-<button type="submit" class="ui-btn ui-btn-emerald w-full font-semibold"><i data-lucide="plug-zap" class="w-3.5 h-3.5"></i>Testar &amp; Carregar Dados do Supabase</button>
-</form>
-<div id="sb-status" class="text-xs font-mono-cyber text-slate-400"></div>
-</div>
-<div class="lg:col-span-7 cyber-card rounded-2xl p-5 space-y-4">
-<h2 class="text-base font-bold text-white">Endpoints Verificados &amp; Pipeline Automatizado</h2>
-<div class="space-y-2.5 text-xs">
-<div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"><div><div class="font-semibold text-white">OpenDataSUS CKAN — Notificações de Mpox</div><div class="font-mono-cyber text-[11px] text-cyan-300 break-all">https://opendatasus.saude.gov.br/api/3/action/package_show?id=notificacoes-de-mpox</div></div><span class="px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-300 border border-cyan-500/30 font-mono-cyber text-[11px] shrink-0 self-start sm:self-center">ETL Diário</span></div>
-<div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"><div><div class="font-semibold text-white">IBGE API v3 — População Estimada 2026 (Tabela 6579)</div><div class="font-mono-cyber text-[11px] text-cyan-300 break-all">https://servicodados.ibge.gov.br/api/v3/agregados/6579/periodos/2026/variaveis/9324?localidades=N3[all]</div></div><span class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 font-mono-cyber text-[11px] shrink-0 self-start sm:self-center">Live no App</span></div>
-<div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"><div><div class="font-semibold text-white">Painel Epidemiológico Mpox (CNIE/MS) — Auditoria</div><div class="font-mono-cyber text-[11px] text-cyan-300 break-all">https://www.gov.br/saude/pt-br/composicao/svsa/cnie/painel-mpox</div></div><span class="px-2 py-0.5 rounded bg-amber-500/10 text-amber-300 border border-amber-500/30 font-mono-cyber text-[11px] shrink-0 self-start sm:self-center">Reconciliação</span></div>
-</div>
-<div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800">
-<div class="flex items-center justify-between mb-2"><span class="text-[11px] font-mono-cyber text-cyan-400">SQL Migration (Supabase RLS — Zero Microdados)</span><button type="button" id="btn-copy-sql" class="ui-btn ui-btn-neutral ui-btn-sm font-mono-cyber"><i data-lucide="copy" class="w-3 h-3"></i>Copiar SQL</button></div>
-<pre id="sql-snippet" class="text-[11px] font-mono-cyber text-slate-300 overflow-x-auto leading-relaxed">-- Schema agregado para Monitor Mpox Brasil (zero microdados individuais)
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 left-4 right-4 sm:left-auto sm:max-w-sm z-50 flex flex-col gap-2"></div>
+
+  <!-- Top HUD Header -->
+  <header class="sticky top-0 z-40 border-b border-cyan-500/20 bg-[#06090f]/90 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
+      <div class="flex items-center justify-between gap-3 min-w-0">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 shrink-0 rounded-xl bg-gradient-to-br from-red-900 via-red-700 to-cyan-500 p-[1px] shadow-lg shadow-red-950/50">
+            <div class="w-full h-full rounded-[11px] bg-[#070b14] flex items-center justify-center">
+              <i data-lucide="activity" class="w-5 h-5 text-cyan-400"></i>
+            </div>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white">
+                MPOX<span class="text-cyan-400">.BR</span>
+                <span class="text-xs font-mono-cyber font-normal text-slate-400 ml-1">BIO-HUD v1.0</span>
+              </h1>
+              <span class="hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-mono-cyber bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 whitespace-nowrap">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                DADOS OFICIAIS 22/12/2026
+              </span>
+            </div>
+            <p class="text-xs text-slate-400 truncate">Monitor Aberto • MS / OpenDataSUS + IBGE 2026 + CeVeSP</p>
+          </div>
+        </div>
+        <button id="mobile-menu-btn" type="button" class="lg:hidden w-10 h-10 inline-flex items-center justify-center shrink-0 rounded-lg border border-cyan-500/30 text-cyan-300 hover:bg-cyan-500/10 transition" aria-label="Alternar menu">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav id="main-nav" class="hidden grid grid-cols-2 gap-2 pt-1 lg:pt-0 lg:flex lg:flex-nowrap lg:items-center lg:gap-1.5 w-full lg:w-auto shrink-0" role="tablist">
+        <button type="button" role="tab" data-tab="overview" aria-selected="true" class="tab-btn ui-btn ui-btn-neutral w-full lg:w-auto">
+          <i data-lucide="user-check" class="w-4 h-4"></i>
+          Corpo Anatômico
+        </button>
+        <button type="button" role="tab" data-tab="map" aria-selected="false" class="tab-btn ui-btn ui-btn-neutral w-full lg:w-auto">
+          <i data-lucide="map" class="w-4 h-4"></i>
+          Mapa do Brasil
+        </button>
+        <button type="button" role="tab" data-tab="insights" aria-selected="false" class="tab-btn ui-btn ui-btn-neutral w-full lg:w-auto">
+          <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+          Insights 2026
+        </button>
+        <button type="button" role="tab" data-tab="deploy" aria-selected="false" class="tab-btn ui-btn ui-btn-neutral w-full lg:w-auto">
+          <i data-lucide="database" class="w-4 h-4"></i>
+          APIs &amp; Deploy
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Transparency Banner -->
+  <div class="bg-cyan-950/35 border-b border-cyan-500/20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-1.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[11px] sm:text-xs text-cyan-100/90">
+      <div class="flex items-start sm:items-center gap-2 min-w-0 flex-1">
+        <i data-lucide="shield-check" class="w-4 h-4 text-cyan-400 shrink-0 mt-0.5 sm:mt-0"></i>
+        <span>
+          <strong>Sobre os dados:</strong> Totais por região conforme publicações oficiais do MS e IBGE; contagens muito pequenas (&lt; 5 casos) são ocultadas para privacidade.
+        </span>
+      </div>
+      <div class="font-mono-cyber text-[11px] text-slate-300 shrink-0 whitespace-nowrap" id="sync-status-label">
+        Atualização oficial: MS 22/12/2026 • IBGE 01/07/2026
+      </div>
+    </div>
+  </div>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-4 space-y-4">
+    <!-- KPI Row (Always Visible) -->
+    <section aria-label="Indicadores Principais 2026" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="cyber-card rounded-2xl p-3 relative overflow-hidden">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-mono-cyber uppercase tracking-wider text-slate-400">Confirmados 2026 (BR)</span>
+          <i data-lucide="radar" class="w-4 h-4 text-red-400"></i>
+        </div>
+        <div class="mt-1 flex items-baseline gap-2">
+          <span id="kpi-cases" class="text-2xl font-extrabold font-mono-cyber text-white">3.379</span>
+          <span class="text-[11px] font-mono-cyber px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">-68% vs 2022</span>
+        </div>
+        <p class="mt-1 text-[11px] text-slate-400">24 de 27 UFs com registros • Dados preliminares MS (22/12/2026)</p>
+      </div>
+
+      <div class="cyber-card rounded-2xl p-3 relative overflow-hidden">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-mono-cyber uppercase tracking-wider text-slate-400">Incidência Nacional</span>
+          <i data-lucide="globe-2" class="w-4 h-4 text-cyan-400"></i>
+        </div>
+        <div class="mt-1 flex items-baseline gap-2">
+          <span id="kpi-incidence" class="text-2xl font-extrabold font-mono-cyber text-white">1,58</span>
+          <span class="text-[11px] font-mono-cyber text-cyan-300">/ 100 mil hab.</span>
+        </div>
+        <p class="mt-1 text-[11px] text-slate-400">Denominador IBGE 2026: <span id="kpi-pop">214.211.951</span> hab.</p>
+      </div>
+
+      <div class="cyber-card rounded-2xl p-3 relative overflow-hidden">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-mono-cyber uppercase tracking-wider text-slate-400">Gravidade &amp; Óbitos</span>
+          <i data-lucide="heart-pulse" class="w-4 h-4 text-red-500"></i>
+        </div>
+        <div class="mt-1 flex items-baseline gap-2">
+          <span class="text-2xl font-extrabold font-mono-cyber text-white">5</span>
+          <span class="text-[11px] font-mono-cyber text-red-300">óbitos (3 RJ, 2 SP)</span>
+        </div>
+        <p class="mt-1 text-[11px] text-slate-400">351 hospitalizações (10,4%) • 1,6% em UTI • 65 internados ativos</p>
+      </div>
+
+      <div class="cyber-card rounded-2xl p-3 relative overflow-hidden">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-mono-cyber uppercase tracking-wider text-slate-400">Testagem PCR (SUS)</span>
+          <i data-lucide="flask-conical" class="w-4 h-4 text-amber-400"></i>
+        </div>
+        <div class="mt-1 flex items-baseline gap-2">
+          <span class="text-2xl font-extrabold font-mono-cyber text-white">44.352</span>
+          <span class="text-[11px] font-mono-cyber text-amber-300">462 kits</span>
+        </div>
+        <p class="mt-1 text-[11px] text-slate-400">~60% descartam suspeita • Notificação &lt; 24h e-SUS Sinan</p>
+      </div>
+    </section>
+
+    <!-- TAB 1: ANATOMICAL LESIONS MAP -->
+    <section id="tab-overview" class="tab-panel space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Left: Interactive Anthropomorphic Body -->
+        <div class="lg:col-span-7 cyber-card rounded-2xl p-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 pb-3 border-b border-slate-800">
+            <div class="min-w-0">
+              <h2 class="text-base font-bold text-white flex items-center gap-2 whitespace-nowrap">
+                <i data-lucide="scan-face" class="w-5 h-5 text-red-400 shrink-0"></i>
+                Mapa Anatômico de Lesões
+              </h2>
+              <p class="text-[11px] text-slate-400 mt-0.5">
+                Vermelho mais escuro = maior <strong>prevalência documentada</strong> em casos confirmados (CeVeSP/SP).
+              </p>
+            </div>
+            <div class="grid grid-cols-1 sm:flex sm:items-center gap-2 w-full sm:w-auto shrink-0">
+              <div class="ui-segmented w-full sm:w-auto" role="group" aria-label="Vista anatômica">
+                <button type="button" id="btn-view-front" aria-pressed="true" class="ui-segmented-btn flex-1 sm:flex-none">Frontal</button>
+                <button type="button" id="btn-view-back" aria-pressed="false" class="ui-segmented-btn flex-1 sm:flex-none">Posterior</button>
+              </div>
+              <select id="cohort-select" aria-label="Selecionar período anatômico" class="ui-select w-full sm:w-auto">
+                <option value="all">2022–2025 (n=3.988)</option>
+                <option value="2024">Coorte 2024 (n=746)</option>
+                <option value="2025" selected>Coorte 2025 (n=207)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="mt-3 grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+            <!-- SVG Human Body Canvas -->
+            <div class="md:col-span-7 relative flex flex-col items-center justify-center rounded-2xl bg-[#05080f] border border-cyan-500/20 p-3 overflow-hidden">
+              <!-- Cybercore HUD Reticle Overlay -->
+              <div class="absolute top-2 left-3 text-[11px] font-mono-cyber text-cyan-400/80">BIO-SCAN // <span id="hud-view-tag">FRONTAL</span></div>
+              <div class="absolute top-2 right-3 text-[11px] font-mono-cyber text-red-400/90" id="hud-cohort-tag">COORTE 2025</div>
+              <div class="pointer-events-none absolute inset-x-4 top-8 h-[2px] bg-gradient-to-r from-transparent via-cyan-400/50 to-transparent scan-bar"></div>
+
+              <svg id="human-body-svg" viewBox="0 0 320 460" class="w-full max-w-[260px] h-auto select-none" role="img" aria-label="Mapa anatômico interativo de lesões de Mpox">
+                <defs>
+                  <filter id="cyberGlow" x="-20%" y="-20%" width="140%" height="140%">
+                    <feGaussianBlur stdDeviation="2.5" result="blur" />
+                    <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                  </filter>
+                </defs>
+
+                <!-- Cybercore Background Rings -->
+                <circle cx="160" cy="220" r="145" fill="none" stroke="rgba(34,211,238,0.08)" stroke-dasharray="4 6" />
+                <line x1="160" y1="12" x2="160" y2="448" stroke="rgba(34,211,238,0.08)" stroke-dasharray="2 6" />
+                <line x1="28" y1="220" x2="292" y2="220" stroke="rgba(34,211,238,0.08)" stroke-dasharray="2 6" />
+
+                <!-- Base Anthropomorphic Wireframe Silhouette -->
+                <g fill="none" stroke="rgba(148,163,184,0.35)" stroke-width="1.2">
+                  <!-- Neck -->
+                  <path d="M148 84 L148 104 L172 104 L172 84" fill="#111827" />
+                </g>
+
+                <!-- ZONE: FACE / CABEÇA -->
+                <path id="zone-face" data-region="face" class="body-zone"
+                  d="M160 22 C137 22 126 38 128 58 C130 76 143 88 160 88 C177 88 190 76 192 58 C194 38 183 22 160 22 Z"
+                  stroke="#334155" stroke-width="1.2" />
+
+                <!-- ZONE: CAVIDADE ORAL (Frontal only) -->
+                <ellipse id="zone-oral" data-region="oral" class="body-zone front-only"
+                  cx="160" cy="70" rx="11" ry="5.5"
+                  stroke="#f8fafc" stroke-width="1" />
+
+                <!-- ZONE: TRONCO (Tórax / Abdome / Dorso) -->
+                <path id="zone-tronco" data-region="tronco" class="body-zone"
+                  d="M120 104 C135 98 185 98 200 104 L212 118 L201 215 L196 226 L124 226 L119 215 L108 118 Z"
+                  stroke="#334155" stroke-width="1.2" />
+
+                <!-- ZONE: MEMBROS SUPERIORES (Esquerdo + Direito) -->
+                <g id="zone-membros_sup" data-region="membros_sup" class="body-zone">
+                  <path d="M108 118 L86 132 L66 198 L58 242 L74 247 L88 202 L106 154 L114 140 Z" stroke="#334155" stroke-width="1.2" />
+                  <path d="M212 118 L234 132 L254 198 L262 242 L246 247 L232 202 L214 154 L206 140 Z" stroke="#334155" stroke-width="1.2" />
+                </g>
+
+                <!-- ZONE: PALMAS DAS MÃOS -->
+                <g id="zone-palmas" data-region="palmas" class="body-zone">
+                  <path d="M58 242 C51 250 51 268 60 274 C69 278 76 266 74 247 Z" stroke="#334155" stroke-width="1.2" />
+                  <path d="M262 242 C269 250 269 268 260 274 C251 278 244 266 246 247 Z" stroke="#334155" stroke-width="1.2" />
+                </g>
+
+                <!-- ZONE: REGIÃO GENITAL (Frontal) -->
+                <path id="zone-genital" data-region="genital" class="body-zone front-only"
+                  d="M124 226 L196 226 L192 254 L160 274 L128 254 Z"
+                  stroke="#334155" stroke-width="1.2" />
+
+                <!-- ZONE: REGIÃO ANAL / PERIANAL (Posterior) -->
+                <path id="zone-anal" data-region="anal" class="body-zone back-only hidden"
+                  d="M124 226 L196 226 L194 264 C180 274 166 270 160 262 C154 270 140 274 126 264 Z"
+                  stroke="#334155" stroke-width="1.2" />
+
+                <!-- ZONE: MEMBROS INFERIORES -->
+                <g id="zone-membros_inf" data-region="membros_inf" class="body-zone">
+                  <path d="M126 256 L157 272 L151 356 L146 420 L124 420 L120 350 L118 286 Z" stroke="#334155" stroke-width="1.2" />
+                  <path d="M194 256 L163 272 L169 356 L174 420 L196 420 L200 350 L202 286 Z" stroke="#334155" stroke-width="1.2" />
+                </g>
+
+                <!-- ZONE: PLANTA DOS PÉS -->
+                <g id="zone-pes" data-region="pes" class="body-zone">
+                  <path d="M124 420 L146 420 L149 438 C149 445 120 446 116 438 Z" stroke="#334155" stroke-width="1.2" />
+                  <path d="M174 420 L196 420 L204 438 C200 446 171 445 171 438 Z" stroke="#334155" stroke-width="1.2" />
+                </g>
+
+                <!-- Cybercore Lymph Nodes Indicator (Visual cue only) -->
+                <g fill="#22d3ee" opacity="0.65" pointer-events="none">
+                  <circle cx="145" cy="94" r="2.2" />
+                  <circle cx="175" cy="94" r="2.2" />
+                  <circle cx="122" cy="134" r="2.2" />
+                  <circle cx="198" cy="134" r="2.2" />
+                </g>
+              </svg>
+
+              <!-- Color Legend Bar -->
+              <div class="w-full mt-2 pt-2.5 border-t border-slate-800/80">
+                <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-[11px] font-mono-cyber text-slate-300 mb-1">
+                  <span>Menor (&lt;10%)</span>
+                  <span class="text-red-300 font-semibold">Mais escuro = maior prevalência</span>
+                  <span>&gt;55%</span>
+                </div>
+                <div class="h-2.5 w-full rounded-full" style="background: linear-gradient(90deg, #fecaca 0%, #f87171 25%, #dc2626 52%, #991b1b 78%, #450a0a 100%);"></div>
+              </div>
+            </div>
+
+            <!-- Right Inside Card: Region Inspector + Ranked Bars -->
+            <div class="md:col-span-5 flex flex-col gap-3">
+              <div id="region-detail-card" class="rounded-xl bg-slate-900/90 border border-red-500/35 p-3.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[11px] font-mono-cyber uppercase tracking-wider text-cyan-400">Região Selecionada</span>
+                  <span id="detail-badge" class="text-[11px] font-mono-cyber px-2 py-0.5 rounded-full bg-red-950 text-red-200 border border-red-500/40">ALTA</span>
+                </div>
+                <h3 id="detail-name" class="text-lg font-bold text-white mt-1">Região Genital</h3>
+                <div class="mt-2 flex items-baseline gap-2">
+                  <span id="detail-pct" class="text-3xl font-extrabold font-mono-cyber text-red-400">58,5%</span>
+                  <span id="detail-count" class="text-xs font-mono-cyber text-slate-400">(121 casos)</span>
+                </div>
+                <p id="detail-desc" class="mt-2 text-xs text-slate-300 leading-relaxed">
+                  Principal sítio anatômico documentado em casos confirmados no Brasil, associado ao contato físico direto pele a pele.
+                </p>
+                <div class="mt-3 pt-2.5 border-t border-slate-800 text-[11px] text-slate-400 font-mono-cyber">
+                  Fonte: CeVeSP / SMS-SP (30/10/2025)
+                </div>
+              </div>
+
+              <!-- Quick Clickable List of All 9 Regions -->
+              <div class="rounded-xl bg-slate-900/60 border border-slate-800 p-3">
+                <div class="text-[11px] font-mono-cyber uppercase tracking-wider text-slate-400 mb-2">Clique em qualquer região</div>
+                <div id="region-bars-list" class="space-y-1.5 max-h-[250px] overflow-y-auto pr-1"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Clinical Honesty Note (below body silhouette for better above-the-fold layout) -->
+          <div class="mt-3 px-3 py-2 rounded-xl bg-red-950/30 border border-red-500/25 text-[11px] text-red-100/90 flex items-start gap-2">
+            <i data-lucide="info" class="w-4 h-4 text-red-400 shrink-0 mt-0.5"></i>
+            <span>
+              <strong>Nota clínica:</strong> O e-SUS Sinan/DATASUS não registra um "índice de purulência" isolado. A escala carmesim acima representa a <strong>prevalência real de lesões cutâneas/mucosas</strong> (máculas → pápulas → vesículas → pústulas → crostas) por sítio anatômico, segundo o Boletim Oficial CeVeSP (30/10/2025).
+            </span>
+          </div>
+        </div>
+
+        <!-- Right Column: Systemic Symptoms + Clinical Profile -->
+        <div class="lg:col-span-5 space-y-6">
+          <div class="cyber-card rounded-2xl p-5">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <h2 class="text-base font-bold text-white">Sinais e Sintomas Sistêmicos</h2>
+                <p class="text-xs text-slate-400">Frequência em casos confirmados • Coorte selecionada</p>
+              </div>
+              <i data-lucide="thermometer" class="w-5 h-5 text-cyan-400"></i>
+            </div>
+            <div class="relative h-64">
+              <canvas id="symptoms-chart"></canvas>
+            </div>
+            <p class="mt-2 text-[11px] text-slate-400">
+              Um paciente pode apresentar múltiplos sintomas simultâneos (somas superam 100%). Fonte: CeVeSP/SP.
+            </p>
+          </div>
+
+          <div class="cyber-card rounded-2xl p-5">
+            <h2 class="text-base font-bold text-white mb-3 flex items-center gap-2">
+              <i data-lucide="users" class="w-4 h-4 text-cyan-400"></i>
+              Perfil Epidemiológico Brasil 2026 (MS)
+            </h2>
+            <div class="grid grid-cols-2 gap-3">
+              <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
+                <div class="text-[11px] text-slate-400">Sexo Masculino</div>
+                <div class="text-xl font-extrabold font-mono-cyber text-cyan-300 mt-0.5">94,3%</div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
+                <div class="text-[11px] text-slate-400">Faixa 30–39 anos</div>
+                <div class="text-xl font-extrabold font-mono-cyber text-cyan-300 mt-0.5">44,8%</div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
+                <div class="text-[11px] text-slate-400">Pessoas vivendo com HIV</div>
+                <div class="text-xl font-extrabold font-mono-cyber text-amber-300 mt-0.5">33,0%</div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
+                <div class="text-[11px] text-slate-400">Hospitalização / UTI</div>
+                <div class="text-xl font-extrabold font-mono-cyber text-red-400 mt-0.5">10,4% <span class="text-xs text-slate-400">/ 1,6%</span></div>
+              </div>
+            </div>
+            <p class="mt-3 text-[11px] text-slate-400">
+              Vacinação SUS (NT nº 493/2026): indicada prioritariamente para pessoas vivendo com HIV/aids (CD4 &lt; 100/mm³), usuários de PrEP, profissionais de laboratório e contatos de risco.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: BRAZIL MAP (D3 GEOJSON + IBGE LIVE SYNC) -->
+    <section id="tab-map" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-7 cyber-card rounded-2xl p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-slate-800">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                <i data-lucide="map-pin" class="w-5 h-5 text-cyan-400"></i>
+                Mapa Epidemiológico do Brasil (27 UFs)
+              </h2>
+              <p class="text-xs text-slate-400 mt-0.5">
+                Malha GeoJSON oficial + População IBGE 2026 + Casos confirmados MS (22/12/2026)
+              </p>
+            </div>
+            <div class="grid grid-cols-1 sm:flex sm:items-center gap-2 w-full sm:w-auto shrink-0">
+              <select id="map-metric-select" aria-label="Selecionar métrica do mapa" class="ui-select w-full sm:w-auto">
+                <option value="incidence">Incidência / 100k hab.</option>
+                <option value="cases">Casos Confirmados 2026</option>
+                <option value="population">População IBGE 2026</option>
+              </select>
+              <button type="button" id="btn-sync-ibge" class="ui-btn ui-btn-cyan w-full sm:w-auto">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                Sincronizar IBGE API
+              </button>
+            </div>
+          </div>
+
+          <!-- Map Container -->
+          <div class="relative mt-4 rounded-2xl bg-[#05080f] border border-cyan-500/20 p-3 min-h-[280px] sm:min-h-[380px] lg:min-h-[430px] flex flex-col items-center justify-center">
+            <div id="map-loading" class="text-xs font-mono-cyber text-cyan-300 flex items-center gap-2">
+              <i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i>
+              Carregando malha oficial GeoJSON do Brasil...
+            </div>
+            <div id="brazil-map-container" class="w-full flex justify-center"></div>
+            <div id="map-tooltip" class="pointer-events-none hidden fixed z-50 px-3 py-2 rounded-xl bg-slate-950/95 border border-cyan-400/50 text-xs shadow-2xl max-w-xs"></div>
+
+            <!-- Map Legend -->
+            <div class="w-full mt-2 pt-2 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono-cyber text-slate-400">
+              <div class="flex items-center gap-2">
+                <span class="inline-block w-3 h-3 rounded bg-slate-800 border border-slate-500"></span>
+                <span>N/D no balanço textual (22 UFs)</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span>Baixa</span>
+                <span id="map-legend-bar" class="inline-block w-24 h-2.5 rounded-full" style="background: linear-gradient(90deg, #fca5a5, #dc2626, #7f1d1d, #450a0a);"></span>
+                <span>Alta</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Selected UF Inspector + OpenDataSUS CSV/JSON Loader -->
+        <div class="lg:col-span-5 space-y-5">
+          <div id="uf-detail-card" class="cyber-card rounded-2xl p-5">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-mono-cyber uppercase text-cyan-400">Unidade Federativa Selecionada</span>
+              <span id="uf-code-badge" class="font-mono-cyber text-xs px-2 py-0.5 rounded bg-slate-800 text-cyan-300 border border-cyan-500/30">RJ</span>
+            </div>
+            <h3 id="uf-name" class="text-xl font-bold text-white mt-1">Rio de Janeiro</h3>
+            <div class="grid grid-cols-2 gap-3 mt-3">
+              <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800">
+                <div class="text-[11px] text-slate-400">Confirmados 2026</div>
+                <div id="uf-cases" class="text-2xl font-extrabold font-mono-cyber text-red-400 mt-0.5">894</div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800">
+                <div class="text-[11px] text-slate-400">Incidência / 100k</div>
+                <div id="uf-incidence" class="text-2xl font-extrabold font-mono-cyber text-cyan-300 mt-0.5">5,19</div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800">
+                <div class="text-[11px] text-slate-400">População IBGE 2026</div>
+                <div id="uf-pop" class="text-base font-bold font-mono-cyber text-white mt-0.5">17.225.410</div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800">
+                <div class="text-[11px] text-slate-400">Óbitos 2026</div>
+                <div id="uf-deaths" class="text-base font-bold font-mono-cyber text-red-300 mt-0.5">3</div>
+              </div>
+            </div>
+            <p id="uf-note" class="mt-3 text-xs text-slate-300">
+              Capital Rio de Janeiro concentra 620 casos confirmados. Recebeu 108 kits de testagem PCR em 2026 (maior volume nacional).
+            </p>
+          </div>
+
+          <!-- OpenDataSUS / Supabase Local Importer -->
+          <div class="cyber-card rounded-2xl p-5">
+            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+              <i data-lucide="upload-cloud" class="w-4 h-4 text-emerald-400"></i>
+              Carregar Agregação Completa (OpenDataSUS / CSV / JSON)
+            </h3>
+            <p class="text-xs text-slate-400 mt-1">
+              O balanço textual do MS de 22/12/2026 detalha individualmente 5 UFs (SP, RJ, CE, DF, PB) e soma 707 casos nas outras 19 UFs com registros. Para preencher todas as 27 UFs sem inventar dados, importe um CSV (<span class="font-mono-cyber text-cyan-300">uf,casos,obitos</span>) exportado do ETL OpenDataSUS. Contagens <span class="font-mono-cyber">1–4</span> são suprimidas automaticamente.
+            </p>
+            <div class="mt-3 grid grid-cols-1 sm:flex sm:flex-wrap sm:items-center gap-2">
+              <label class="cursor-pointer ui-btn ui-btn-emerald w-full sm:w-auto">
+                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+                Importar CSV/JSON
+                <input id="file-upload-uf" type="file" accept=".csv,.json" class="hidden" />
+              </label>
+              <button type="button" id="btn-reset-uf" class="ui-btn ui-btn-neutral w-full sm:w-auto">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                Restaurar Base MS 22/12
+              </button>
+            </div>
+          </div>
+
+          <!-- Searchable 27 UFs Table -->
+          <div class="cyber-card rounded-2xl p-4">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
+              <h3 class="text-sm font-bold text-white">Tabela das 27 UFs</h3>
+              <input id="uf-search-input" type="text" placeholder="Filtrar UF..." class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 h-9 sm:h-8 text-xs text-slate-200 focus:outline-none focus:border-cyan-400 w-full sm:w-44" />
+            </div>
+            <div class="max-h-64 overflow-x-auto overflow-y-auto">
+              <table class="w-full min-w-[420px] text-left text-xs">
+                <thead class="sticky top-0 bg-[#0d1421] text-slate-400 font-mono-cyber border-b border-slate-800">
+                  <tr>
+                    <th class="py-1.5 pr-2">UF</th>
+                    <th class="py-1.5 px-2 text-right">Casos</th>
+                    <th class="py-1.5 px-2 text-right">Incid./100k</th>
+                    <th class="py-1.5 pl-2 text-right">Pop. 2026</th>
+                  </tr>
+                </thead>
+                <tbody id="uf-table-body" class="divide-y divide-slate-800/70 font-mono-cyber"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: INSIGHTS & TRENDS -->
+    <section id="tab-insights" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="cyber-card rounded-2xl p-5">
+          <h2 class="text-base font-bold text-white">Comparativo Histórico Nacional (Confirmados)</h2>
+          <p class="text-xs text-slate-400 mb-3">2022 (pico global), 2025 e 2026 (preliminar até 22/12/2026) — Ministério da Saúde</p>
+          <div class="relative h-72">
+            <canvas id="history-chart"></canvas>
+          </div>
+        </div>
+
+        <div class="cyber-card rounded-2xl p-5">
+          <h2 class="text-base font-bold text-white">Desaceleração nos 5 Estados Principais (Nov → Dez 2026)</h2>
+          <p class="text-xs text-slate-400 mb-3">Soma de CE, DF, MG, RJ e SP: queda de 441 para 226 casos (-48,8%)</p>
+          <div class="relative h-72">
+            <canvas id="deceleration-chart"></canvas>
+          </div>
+        </div>
+
+        <div class="cyber-card rounded-2xl p-5">
+          <h2 class="text-base font-bold text-white">Distribuição de Kits PCR por UF (Top 5 em 2026)</h2>
+          <p class="text-xs text-slate-400 mb-3">Total nacional: 462 kits (44.352 exames) — cada kit realiza 96 testes moleculares</p>
+          <div class="relative h-72">
+            <canvas id="kits-chart"></canvas>
+          </div>
+        </div>
+
+        <div class="cyber-card rounded-2xl p-5 space-y-3">
+          <h2 class="text-base font-bold text-white flex items-center gap-2">
+            <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-400"></i>
+            Leitura Crítica &amp; Limitações Metodológicas
+          </h2>
+          <ul class="space-y-2.5 text-xs text-slate-300 leading-relaxed">
+            <li class="p-3 rounded-xl bg-slate-900/70 border border-slate-800">
+              <strong class="text-cyan-300">1. Atraso de notificação (últimas 4 semanas):</strong> A queda de 441 para 226 casos entre final de novembro e meados de dezembro de 2026 precisa ser interpretada com cautela, pois casos recentes ainda podem estar em investigação laboratorial.
+            </li>
+            <li class="p-3 rounded-xl bg-slate-900/70 border border-slate-800">
+              <strong class="text-cyan-300">2. Incidência vs. Volume Absoluto:</strong> São Paulo lidera em volume absoluto (1.024 casos), mas Distrito Federal (5,68/100k; 4,78/100k considerando apenas residentes), Ceará (5,22/100k) e Rio de Janeiro (5,19/100k) apresentam mais que o dobro da incidência proporcional de SP (2,22/100k).
+            </li>
+            <li class="p-3 rounded-xl bg-slate-900/70 border border-slate-800">
+              <strong class="text-cyan-300">3. Associação não é causalidade:</strong> A concentração de casos em capitais (SP 628, RJ 620, Fortaleza 375, Brasília 149) reflete tanto maior adensamento quanto maior capacidade diagnóstica instalada.
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: APIS, SUPABASE CONNECTOR & DEPLOY -->
+    <section id="tab-deploy" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Live Supabase Connector -->
+        <div class="lg:col-span-5 cyber-card rounded-2xl p-5 space-y-4">
+          <div>
+            <h2 class="text-base font-bold text-white flex items-center gap-2">
+              <i data-lucide="plug-zap" class="w-5 h-5 text-emerald-400"></i>
+              Conector Live Supabase (Opcional)
+            </h2>
+            <p class="text-xs text-slate-400 mt-1">
+              Conecte seu projeto Supabase público (apenas <span class="font-mono-cyber text-cyan-300">anon key</span> com RLS somente-leitura na tabela <span class="font-mono-cyber">agg_uf_anual</span>) para atualizar o mapa diretamente do seu banco.
+            </p>
+          </div>
+          <form id="supabase-form" class="space-y-3">
+            <div>
+              <label for="sb-url" class="block text-xs text-slate-300 mb-1">Supabase Project URL</label>
+              <input id="sb-url" type="url" placeholder="https://seu-projeto.supabase.co" class="w-full h-10 sm:h-9 bg-slate-900 border border-slate-700 rounded-lg px-3 text-xs font-mono-cyber text-slate-100 focus:outline-none focus:border-cyan-400" required />
+            </div>
+            <div>
+              <label for="sb-key" class="block text-xs text-slate-300 mb-1">Supabase Publishable / Anon Key (Somente Leitura)</label>
+              <input id="sb-key" type="password" placeholder="sb_publishable_... ou eyJ..." class="w-full h-10 sm:h-9 bg-slate-900 border border-slate-700 rounded-lg px-3 text-xs font-mono-cyber text-slate-100 focus:outline-none focus:border-cyan-400" required />
+            </div>
+            <div>
+              <label for="sb-year" class="block text-xs text-slate-300 mb-1">Ano de Referência</label>
+              <select id="sb-year" class="ui-select w-full">
+                <option value="2026" selected>2026</option>
+                <option value="2027">2027 (automático na virada)</option>
+              </select>
+            </div>
+            <button type="submit" class="ui-btn ui-btn-emerald w-full font-semibold">
+              <i data-lucide="plug-zap" class="w-3.5 h-3.5"></i>
+              Testar &amp; Carregar Dados do Supabase
+            </button>
+          </form>
+          <div id="sb-status" class="text-xs font-mono-cyber text-slate-400"></div>
+        </div>
+
+        <!-- Architecture & API Sources -->
+        <div class="lg:col-span-7 cyber-card rounded-2xl p-5 space-y-4">
+          <h2 class="text-base font-bold text-white">Endpoints Verificados &amp; Pipeline Automatizado</h2>
+          <div class="space-y-2.5 text-xs">
+            <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+              <div>
+                <div class="font-semibold text-white">OpenDataSUS CKAN — Notificações de Mpox</div>
+                <div class="font-mono-cyber text-[11px] text-cyan-300 break-all">https://opendatasus.saude.gov.br/api/3/action/package_show?id=notificacoes-de-mpox</div>
+              </div>
+              <span class="px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-300 border border-cyan-500/30 font-mono-cyber text-[11px] shrink-0 self-start sm:self-center">ETL Diário</span>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+              <div>
+                <div class="font-semibold text-white">IBGE API v3 — População Estimada 2026 (Tabela 6579)</div>
+                <div class="font-mono-cyber text-[11px] text-cyan-300 break-all">https://servicodados.ibge.gov.br/api/v3/agregados/6579/periodos/2026/variaveis/9324?localidades=N3[all]</div>
+              </div>
+              <span class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 font-mono-cyber text-[11px] shrink-0 self-start sm:self-center">Live no App</span>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+              <div>
+                <div class="font-semibold text-white">Painel Epidemiológico Mpox (CNIE/MS) — Auditoria</div>
+                <div class="font-mono-cyber text-[11px] text-cyan-300 break-all">https://www.gov.br/saude/pt-br/composicao/svsa/cnie/painel-mpox</div>
+              </div>
+              <span class="px-2 py-0.5 rounded bg-amber-500/10 text-amber-300 border border-amber-500/30 font-mono-cyber text-[11px] shrink-0 self-start sm:self-center">Reconciliação</span>
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-mono-cyber text-cyan-400">SQL Migration (Supabase RLS — Zero Microdados)</span>
+              <button type="button" id="btn-copy-sql" class="ui-btn ui-btn-neutral ui-btn-sm font-mono-cyber"><i data-lucide="copy" class="w-3 h-3"></i>Copiar SQL</button>
+            </div>
+            <pre id="sql-snippet" class="text-[11px] font-mono-cyber text-slate-300 overflow-x-auto leading-relaxed">-- Schema agregado para Monitor Mpox Brasil (zero microdados individuais)
 create table if not exists public.agg_uf_anual (
   ano int not null,
   uf char(2) not null,
@@ -270,12 +618,18 @@ alter table public.etl_runs enable row level security;
 
 create policy "public_read_agg_uf" on public.agg_uf_anual for select using (true);
 create policy "public_read_etl_runs" on public.etl_runs for select using (true);</pre>
-</div>
-</div>
-</div>
-</section>
-</main>
-<footer class="border-t border-slate-800/80 mt-8 py-5 text-center text-xs text-slate-400"><div class="max-w-7xl mx-auto px-4">Projeto acadêmico aberto • Fontes: Ministério da Saúde (Nota Oficial 22/12/2026), OpenDataSUS (Dicionário 26/05/2026), IBGE (Estimativas DOU 01/07/2026), CeVeSP/SMS-SP (30/10/2025). Sem microdados individuais.</div></footer>
-<script src="/app.js"></script>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-slate-800/80 mt-8 py-5 text-center text-xs text-slate-400">
+    <div class="max-w-7xl mx-auto px-4">
+      Projeto acadêmico aberto • Fontes: Ministério da Saúde (Nota Oficial 22/12/2026), OpenDataSUS (Dicionário 26/05/2026), IBGE (Estimativas DOU 01/07/2026), CeVeSP/SMS-SP (30/10/2025). Sem microdados individuais.
+    </div>
+  </footer>
+
+  <script src="/app.js"></script>
 </body>
 </html>
