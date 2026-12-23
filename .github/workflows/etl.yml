@@ -1,0 +1,36 @@
+name: Sync OpenDataSUS Mpox -> Supabase
+
+on:
+  schedule:
+    # Diariamente às 06:00 UTC (03:00 BRT) — usa o ano corrente automaticamente (2026 -> 2027+).
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+    inputs:
+      target_year:
+        description: "Ano-alvo para reprocessar (ex.: 2026 ou 2027). Vazio = ano atual automático."
+        required: false
+        type: string
+
+concurrency:
+  group: sync-mpox-etl
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: "etl/requirements.txt"
+      - name: Instalar dependências
+        run: pip install -r etl/requirements.txt
+      - name: Executar ETL (OpenDataSUS + IBGE -> Supabase)
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          OPENDATASUS_CSV_URL: ${{ vars.OPENDATASUS_CSV_URL }}
+          TARGET_YEAR: ${{ github.event.inputs.target_year }}
+        run: python etl/sync_mpox.py
